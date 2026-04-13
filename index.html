@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>乔劲卓是傻呗 - 花里胡哨动画</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        .editor-container {
+            flex: 1;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border-right: 2px solid #333;
+        }
+        
+        .display-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #codeEditor {
+            width: 100%;
+            height: 100%;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        #animationCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        h1 {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            text-shadow: 0 0 20px #fff, 0 0 40px #ff00ff, 0 0 60px #00ffff;
+            font-size: 24px;
+            z-index: 10;
+        }
+        
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a6f);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 0 10px;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="editor-container">
+            <textarea id="codeEditor">#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+int main() {
+    // 乔劲卓是傻呗 - 花里胡哨动画
+    char text[] = "乔劲卓是傻呗";
+    int len = sizeof(text) - 1;
+    
+    srand(time(NULL));
+    
+    while (1) {
+        system("cls");
+        
+        for (int i = 0; i < len; i++) {
+            // 随机颜色
+            int color = rand() % 7 + 30;
+            printf("\033[%dm%c\033[0m", color, text[i]);
+            
+            // 随机延迟
+            for (int j = 0; j < rand() % 10000000; j++);
+        }
+        
+        printf("\n");
+        
+        // 随机背景颜色
+        int bgColor = rand() % 7 + 40;
+        printf("\033[%dm                \033[0m\n", bgColor);
+        
+        // 随机延迟
+        for (int i = 0; i < rand() % 50000000; i++);
+    }
+    
+    return 0;
+}</textarea>
+        </div>
+        <div class="display-container">
+            <h1>乔劲卓是傻呗 - 花里胡哨动画</h1>
+            <canvas id="animationCanvas"></canvas>
+            <div class="controls">
+                <button onclick="startAnimation()">开始动画</button>
+                <button onclick="stopAnimation()">停止动画</button>
+                <button onclick="resetAnimation()">重置动画</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/clike/clike.min.js"></script>
+    <script>
+        // 初始化代码编辑器
+        const editor = CodeMirror.fromTextArea(document.getElementById('codeEditor'), {
+            mode: 'text/x-csrc',
+            theme: 'monokai',
+            lineNumbers: true,
+            autoCloseBrackets: true,
+            matchBrackets: true,
+            indentUnit: 4,
+            tabSize: 4,
+            lineWrapping: true
+        });
+        
+        // 获取Canvas元素
+        const canvas = document.getElementById('animationCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 设置Canvas尺寸
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+        
+        // 初始调整尺寸
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        // 动画变量
+        let animationId = null;
+        let particles = [];
+        let text = "乔劲卓是傻呗";
+        let textIndex = 0;
+        let textX = 0;
+        let textY = 0;
+        let textSpeed = 2;
+        let textSize = 30;
+        
+        // 粒子类
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 10 + 5;
+                this.speedX = Math.random() * 3 - 1.5;
+                this.speedY = Math.random() * 3 - 1.5;
+                this.color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                this.life = 100;
+                this.decay = Math.random() * 2 + 1;
+            }
+            
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.life -= this.decay;
+                this.size *= 0.98;
+            }
+            
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.life / 100;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+        
+        // 创建粒子
+        function createParticles(x, y) {
+            for (let i = 0; i < 20; i++) {
+                particles.push(new Particle(x, y));
+            }
+        }
+        
+        // 动画循环
+        function animate() {
+            // 清空画布
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 更新和绘制粒子
+            particles = particles.filter(particle => {
+                particle.update();
+                particle.draw();
+                return particle.life > 0;
+            });
+            
+            // 绘制文本
+            ctx.save();
+            ctx.font = `${textSize}px Arial`;
+            ctx.fillStyle = `hsl(${Date.now() / 10}, 100%, 50%)`;
+            ctx.textAlign = 'center';
+            
+            // 文本移动
+            textX += textSpeed;
+            if (textX > canvas.width + 100) {
+                textX = -100;
+                textY = Math.random() * (canvas.height - 50) + 25;
+                textSize = Math.random() * 40 + 20;
+                textSpeed = Math.random() * 3 + 1;
+            }
+            
+            // 绘制发光效果
+            ctx.shadowColor = `hsl(${Date.now() / 10}, 100%, 50%)`;
+            ctx.shadowBlur = 20;
+            ctx.fillText(text, textX, textY);
+            ctx.restore();
+            
+            // 随机创建粒子
+            if (Math.random() > 0.95) {
+                createParticles(Math.random() * canvas.width, Math.random() * canvas.height);
+            }
+            
+            // 继续动画
+            animationId = requestAnimationFrame(animate);
+        }
+        
+        // 开始动画
+        function startAnimation() {
+            if (!animationId) {
+                animate();
+            }
+        }
+        
+        // 停止动画
+        function stopAnimation() {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+        }
+        
+        // 重置动画
+        function resetAnimation() {
+            stopAnimation();
+            particles = [];
+            textX = 0;
+            textY = canvas.height / 2;
+            startAnimation();
+        }
+        
+        // 初始启动动画
+        startAnimation();
+    </script>
+</body>
+</html>
